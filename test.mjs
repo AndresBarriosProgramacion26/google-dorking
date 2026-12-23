@@ -13,3 +13,17 @@ for (const [mode,suffix] of Object.entries({person:' biography',photo:' credits'
   });
 for (const args of [[''],['a" OR b'],['a','--site','x.org/path'],['a','--after','2025-02-29'],['a','--after','2025-01-01','--before','2024-01-01'],['a','--unknown']])
   test('reject '+JSON.stringify(args),()=>assert.equal(run('topic',...args).status,1));
+
+import { readFileSync } from 'node:fs';
+const examples = [
+  ['document', 'annual report', '--site', 'isro.gov.in'],
+  ['photo', 'Pillars of Creation', '--context', 'Webb', '--site', 'nasa.gov'],
+  ['topic', 'Hampi', '--site', 'whc.unesco.org']
+];
+const readme = readFileSync(new URL('./README.md', import.meta.url), 'utf8');
+for (const args of examples) {
+  test('README query and link for ' + args[1], () => {
+    const {query, url} = JSON.parse(run(...args).stdout);
+    assert.ok(readme.includes('|' + ' `' + query + '` | [Search](' + url + ')'));
+  });
+}

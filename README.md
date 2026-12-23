@@ -1,6 +1,8 @@
 ![Google Dorking — Narrow the search. Verify the source.](docs/search.svg)
 
 <p align="center">
+  <a href="instructions.md"><img alt="ChatGPT instructions" src="https://img.shields.io/badge/ChatGPT-Instructions-117864?style=flat-square"/></a>
+  <a href="CHANGELOG.md"><img alt="Version 0.2.0" src="https://img.shields.io/badge/version-0.2.0-475569?style=flat-square"/></a>
   <a href="https://code.claude.com/docs/en/skills"><img alt="Claude Code" src="https://img.shields.io/badge/Claude_Code-Skill-c96442?style=flat-square"/></a>
   <a href="https://developers.openai.com/codex/skills/"><img alt="Codex" src="https://img.shields.io/badge/Codex-Skill-087c71?style=flat-square"/></a>
   <a href="#offline-query-builder"><img alt="CLI with zero dependencies" src="https://img.shields.io/badge/CLI-zero_dependencies-3265ae?style=flat-square"/></a>
@@ -17,20 +19,30 @@
 
 # Google Dorking
 
-Turn a plain-language question into a precise Google search. This skill teaches Claude Code, Codex and other agents to narrow results by publisher, phrase, format and date, then check what the original source actually says.
+Turn a question into an editable Google query, then check the answer against the original publisher. The included command-line tool builds links offline without an account, API key or dependencies.
 
-> **Try it now** · [Search NASA for Webb photo credits](https://www.google.com/search?q=%22Pillars+of+Creation%22+Webb+credits+site%3Anasa.gov) · [Find ISRO annual reports](https://www.google.com/search?q=%22annual+report%22+site%3Aisro.gov.in+filetype%3Apdf) · [Explore Hampi on UNESCO](https://www.google.com/search?q=%22Hampi%22+site%3Awhc.unesco.org)
+> [!IMPORTANT]
+> **Public research only.** Keep private information out of searches. Use intentionally published sources and respect access restrictions. [Read the safeguards](#privacy-and-safety).
 
-These links send the displayed searches to Google. You can also build links locally without making a network request.
+| Ask your agent | Generated query | Try it |
+| --- | --- | --- |
+| Find ISRO annual reports as PDFs. | `"annual report" filetype:pdf site:isro.gov.in` | [Search](https://www.google.com/search?q=%22annual+report%22+filetype%3Apdf+site%3Aisro.gov.in) |
+| Find NASA’s credits for the Webb image. | `"Pillars of Creation" "Webb" credits site:nasa.gov` | [Search](https://www.google.com/search?q=%22Pillars+of+Creation%22+%22Webb%22+credits+site%3Anasa.gov) |
+| Find Hampi on UNESCO’s heritage site. | `"Hampi" site:whc.unesco.org` | [Search](https://www.google.com/search?q=%22Hampi%22+site%3Awhc.unesco.org) |
+
+Opening a search sends its terms to Google. The links above are starting points. For example, check the cover of an ISRO report for its reporting period even if the search result shows a different year.
 
 ## Quick start
 
-[Download the ZIP](https://github.com/VinayKumar-06/google-dorking/archive/refs/heads/main.zip) and extract it, or clone the project.
+**Try it in chat** · Copy [ChatGPT instructions](instructions.md), [Claude instructions](skills/google-dorking/SKILL.md) or [IDE rules](system-prompt.md) into a conversation. Then ask “Find ISRO annual report PDFs. Links only.” [Detailed setup and checks](docs/agents.md)
+
+**Try it in a terminal** · With Git and Node.js 22+ installed, run this in a fresh directory.
 
 ```sh
-git clone https://github.com/VinayKumar-06/google-dorking.git
-cd google-dorking
+git clone --depth 1 https://github.com/VinayKumar-06/google-dorking.git && cd google-dorking && node skills/google-dorking/scripts/query.mjs document "annual report" --site isro.gov.in
 ```
+
+Alternatively, [download the ZIP](https://github.com/VinayKumar-06/google-dorking/archive/refs/heads/main.zip), extract it and open a terminal in the project folder.
 
 From the repository root, choose your agent. The Markdown skill needs no package installation. Node.js is optional.
 
@@ -76,6 +88,19 @@ Ask for a subject, a constraint and the kind of answer you want.
 | **Verified findings** | Direct sources, supporting details and remaining uncertainty | Yes |
 
 A good answer distinguishes the Webb and Hubble images, checks the instrument, and takes the credit line from the matching image page. If the agent cannot open the page, it should label the link as unverified.
+
+### How it works
+
+```mermaid
+flowchart TD
+    A["Public research question"] --> B["Choose phrase and filters"]
+    B --> C{"Verify sources?"}
+    C -->|No| D["Return an editable link"]
+    C -->|Yes| E{"Web access?"}
+    E -->|No| D
+    E -->|Yes| F["Read the original source"]
+    F --> G["Cite evidence and flag gaps"]
+```
 
 ### Seven ways to search
 
@@ -153,7 +178,7 @@ Use a bare domain without a URL scheme or path. Use YYYY-MM-DD for dates. Pass f
 
 ## Contributing
 
-Read the [contribution guide](CONTRIBUTING.md) for local tests, example prompts and review criteria. See [SECURITY.md](SECURITY.md) to report a privacy or security issue.
+Browse [good first issues](https://github.com/VinayKumar-06/google-dorking/labels/good%20first%20issue) or see [what changed](CHANGELOG.md). Read the [contribution guide](CONTRIBUTING.md) for local tests, example prompts and review criteria. See [SECURITY.md](SECURITY.md) to report a privacy or security issue.
 
 ## License
 
