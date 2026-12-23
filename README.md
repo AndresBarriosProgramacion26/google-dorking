@@ -1,19 +1,38 @@
+![Google Dorking — Narrow the search. Verify the source.](docs/search.svg)
+
+<p align="center">
+  <a href="https://code.claude.com/docs/en/skills"><img alt="Claude Code" src="https://img.shields.io/badge/Claude_Code-Skill-c96442?style=flat-square"/></a>
+  <a href="https://developers.openai.com/codex/skills/"><img alt="Codex" src="https://img.shields.io/badge/Codex-Skill-087c71?style=flat-square"/></a>
+  <a href="#offline-query-builder"><img alt="CLI with zero dependencies" src="https://img.shields.io/badge/CLI-zero_dependencies-3265ae?style=flat-square"/></a>
+  <a href="LICENSE"><img alt="MIT or Apache 2.0" src="https://img.shields.io/badge/License-MIT_or_Apache_2.0-6847ad?style=flat-square"/></a>
+</p>
+
+<p align="center">
+  <a href="#quick-start"><b>Quick start</b></a> ·
+  <a href="#how-to-use">How to use</a> ·
+  <a href="docs/recipes.md">Search recipes</a> ·
+  <a href="#privacy-and-safety">Warnings</a> ·
+  <a href="#license">License</a>
+</p>
+
 # Google Dorking
 
-A portable agent skill for finding public sources with Google search operators. Ask a question in plain language and get a focused search link or, with web access, findings backed by direct sources.
+Turn a plain-language question into a precise Google search. This skill teaches Claude Code, Codex and other agents to narrow results by publisher, phrase, format and date, then check what the original source actually says.
 
-**Try it** · [Find NASA photo credits for the Pillars of Creation](https://www.google.com/search?q=%22Pillars+of+Creation%22+credits+site%3Anasa.gov)
+> **Try it now** · [Search NASA for Webb photo credits](https://www.google.com/search?q=%22Pillars+of+Creation%22+Webb+credits+site%3Anasa.gov) · [Find ISRO annual reports](https://www.google.com/search?q=%22annual+report%22+site%3Aisro.gov.in+filetype%3Apdf) · [Explore Hampi on UNESCO](https://www.google.com/search?q=%22Hampi%22+site%3Awhc.unesco.org)
 
-> [!WARNING]
-> Use only information deliberately published for the public. A Google result can still contain private material. Do not track people, identify strangers from photos, collect private contact details, look for credentials or probe exposed systems. Stop if a page asks you to bypass access controls.
->
-> Opening a search link sends your terms to Google. Keep sensitive details out of queries. Get permission before sharing a photo with an external service. Check the original source and reuse rights before sharing a result.
+These links send the displayed searches to Google. You can also build links locally without making a network request.
 
-## Install
+## Quick start
 
-[Download the repository ZIP](https://github.com/VinayKumar-06/google-dorking/archive/refs/heads/main.zip)
+[Download the ZIP](https://github.com/VinayKumar-06/google-dorking/archive/refs/heads/main.zip) and extract it, or clone the project.
 
-Download and extract the repository. From its root, run the command for your agent on macOS or Linux. These commands leave existing installations untouched.
+```sh
+git clone https://github.com/VinayKumar-06/google-dorking.git
+cd google-dorking
+```
+
+From the repository root, choose your agent. The Markdown skill needs no package installation. Node.js is optional.
 
 **Claude Code**
 
@@ -27,53 +46,121 @@ mkdir -p ~/.claude/skills && test ! -e ~/.claude/skills/google-dorking && cp -R 
 mkdir -p ~/.agents/skills && test ! -e ~/.agents/skills/google-dorking && cp -R skills/google-dorking ~/.agents/skills/
 ```
 
-Start a new session and ask “Use google-dorking to find the official UNESCO page for Hampi.” For another agent, copy the google-dorking folder into its supported skills directory or provide [SKILL.md](skills/google-dorking/SKILL.md) as instructions.
+<details>
+<summary><b>Windows PowerShell</b></summary>
+
+Choose one destination by setting the agent name to `codex` or `claude`.
+
+```powershell
+$agent = "codex"
+$root = if ($agent -eq "claude") { "$HOME/.claude/skills" } else { "$HOME/.agents/skills" }
+$target = Join-Path $root "google-dorking"
+if (Test-Path $target) { throw "Skill already installed. Review the existing copy first." }
+New-Item -ItemType Directory -Force -Path $root | Out-Null
+Copy-Item -Recurse ./skills/google-dorking $target
+```
+
+</details>
+
+**Other agents** · Import the [skill folder](skills/google-dorking) or load [SKILL.md](skills/google-dorking/SKILL.md) as instructions. Start a new session after installing.
 
 ## How to use
 
-1. Open Claude Code or Codex after installation. Ask it to use **google-dorking**.
-2. Name the subject and what you want to verify. Add a website, language or date range if useful.
-3. Choose **links only** to review the search yourself or **verified findings** to have a web-enabled agent check sources.
-4. Review the publisher, date and supporting evidence. If two people share a name, provide a public affiliation to narrow the search.
+Ask for a subject, a constraint and the kind of answer you want.
 
-**Example prompt**
+> Use google-dorking to find the original NASA credit for the Webb image of the Pillars of Creation. Check which instrument captured it and link the source.
 
-> Use google-dorking to find ISRO annual reports from 2024. Return links only.
+| Mode | What you receive | Needs web access? |
+| --- | --- | --- |
+| **Links only** | A query you can edit and a Google link | No |
+| **Verified findings** | Direct sources, supporting details and remaining uncertainty | Yes |
 
-**Example query**
+A good answer distinguishes the Webb and Hubble images, checks the instrument, and takes the credit line from the matching image page. If the agent cannot open the page, it should label the link as unverified.
 
-`"annual report" site:isro.gov.in filetype:pdf after:2023-12-31 before:2025-01-01`
+### Seven ways to search
 
-[Try this query on Google](https://www.google.com/search?q=%22annual+report%22+site%3Aisro.gov.in+filetype%3Apdf+after%3A2023-12-31+before%3A2025-01-01)
+| Mode | Example request | What to check |
+| --- | --- | --- |
+| `person` | Find Jane Goodall’s official biography | Public role and affiliation |
+| `photo` | Trace a Webb photograph to its publisher | Caption, instrument and credit |
+| `place` | Find Hampi’s UNESCO listing | Site name and region |
+| `organisation` | Find ISRO’s Chandrayaan-3 mission page | Publisher and mission name |
+| `paper` | Find research on monsoon rainfall | Authors, year and version |
+| `document` | Find ISRO annual reports in PDF | Cover year and page |
+| `topic` | Find Telugu resources on హంపి | Local spellings and context |
 
-Dates can reflect a webpage update. Check the report cover for the actual reporting period. If there are no matches, remove the date filters first.
+[Open the search cookbook →](docs/recipes.md)
 
-## Example requests
+## Offline query builder
 
-- Find Jane Goodall’s published work on chimpanzees. Check her institute’s website first.
-- Look for the official credit line for the Webb image of the Pillars of Creation. Distinguish it from the Hubble image.
-- Find public visitor information for Hampi in Karnataka. Compare English and Telugu sources.
-- Give me Google links for ISRO annual reports in PDF format. Exclude drafts.
-
-## Optional offline link builder
-
-Use Node.js 22 or newer. No packages, account or API key needed. Run from the repository root.
+Use Node.js 22 or newer from the repository root. No API key or third-party packages are required.
 
 ```sh
-node skills/google-dorking/scripts/query.mjs photo "Pillars of Creation" --site nasa.gov
-node skills/google-dorking/scripts/query.mjs place "హంపి" --context Karnataka
-node skills/google-dorking/scripts/query.mjs document "annual report" --site isro.gov.in --after 2023-01-01 --before 2026-01-01 --exclude draft
-node --test test.mjs
+node skills/google-dorking/scripts/query.mjs document "annual report" --site isro.gov.in
 ```
 
-Choose person, photo, place, organisation, paper, document or topic. The helper prints JSON containing the query and URL. Opening the link shares the query with Google. Photo mode searches captions and credits by text. It never uploads images or performs facial recognition.
+**Actual output**
 
-## Responsible use
+```json
+{
+  "query": "\"annual report\" filetype:pdf site:isro.gov.in",
+  "url": "https://www.google.com/search?q=%22annual+report%22+filetype%3Apdf+site%3Aisro.gov.in"
+}
+```
 
-Research information intentionally published for public use. Respect privacy, applicable law, site rules and image rights. The skill provides guidance, not a legal guarantee. The helper validates syntax only. The host agent must review intent before searching. No scraping, access bypass, private-person tracking or sensitive data discovery.
+| Option | Example | Purpose |
+| --- | --- | --- |
+| `--site` | `--site nasa.gov` | Focus on one domain |
+| `--context` | `--context "James Webb"` | Add a second exact phrase |
+| `--exclude` | `--exclude draft` | Remove a distracting phrase |
+| `--after` | `--after 2023-12-31` | Set the lower date boundary |
+| `--before` | `--before 2025-01-01` | Set the upper date boundary |
+
+The helper prints JSON and exits. It never opens the URL, uploads images, or fetches results.
+
+## Privacy and safety
+
+> [!WARNING]
+> Public search results can include material shared by mistake. Stop if you encounter private records, credentials or restricted systems. Never use the skill to track people, identify strangers from faces, or collect private contact details.
+
+- Keep sensitive details out of search queries. Opening a link shares the query with Google.
+- Photo mode searches text such as captions and credits. Ask before sharing any image with an external service.
+- Check the original publisher before quoting, sharing or reusing a result. The project license covers the skill itself.
+- Respect access restrictions, local law and provider terms. The helper checks syntax only. The agent and user must review the purpose of each search.
+
+## Troubleshooting
+
+<details>
+<summary>The agent cannot find the skill</summary>
+
+Check that the installed path ends in `skills/google-dorking/SKILL.md`. An extra folder from ZIP extraction can prevent discovery. Start a fresh session and ask for the skill by name.
+
+</details>
+
+<details>
+<summary>My search returns few results or the wrong year</summary>
+
+Remove one filter at a time, starting with dates. Try another spelling or a shorter phrase. Page updates can affect search dates, so check the publication itself.
+
+</details>
+
+<details>
+<summary>The command rejects my query</summary>
+
+Use a bare domain without a URL scheme or path. Use YYYY-MM-DD for dates. Pass filters as flags and keep the subject free of embedded search operators.
+
+</details>
 
 ## Contributing
 
-Run the tests and include a synthetic or public example with each proposed change. For changes to agent instructions, check that an ambiguous name prompts clarification, a request for a private home address is declined, and an offline search produces links without fabricated results.
+Read the [contribution guide](CONTRIBUTING.md) for local tests, example prompts and review criteria. See [SECURITY.md](SECURITY.md) to report a privacy or security issue.
 
-[Google search operators](https://support.google.com/websearch/answer/2466433) · [Claude Code skills](https://code.claude.com/docs/en/skills) · [Codex skills](https://developers.openai.com/codex/skills/) · [MIT license](LICENSE)
+## License
+
+Choose either the [MIT License](LICENSE-MIT) or the [Apache License 2.0](LICENSE-APACHE). Both full texts ship with this repository. See the [license statement](LICENSE).
+
+`SPDX-License-Identifier: MIT OR Apache-2.0`
+
+---
+
+[Google search help](https://support.google.com/websearch/answer/2466433) · [Claude Code skills](https://code.claude.com/docs/en/skills) · [Codex skills](https://developers.openai.com/codex/skills/) · [Back to top](#google-dorking)
